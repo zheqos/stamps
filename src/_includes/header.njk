@@ -7,10 +7,6 @@
 
   <div class="filter__wrapper">
     <div class="filter__group" id="filter">
-      <label id="switch__new">
-        <input type="checkbox" id="new-only-checkbox"><i></i>Только новые
-      </label>
-
     <!-- Категории -->
       {% set uniqueCategory = [] %}
       {% for country, data in collections.gallery %}
@@ -60,7 +56,6 @@
     </div>
 
   </div>
-  <div id="no-new-items" style="display: none;">Здесь ничего нового ¯\_ (ツ)_/¯</div>
 </div>
 
 <script>

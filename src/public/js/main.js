@@ -149,19 +149,14 @@ $(document).ready(function() {
     filterMoreButton.style.display = 'none';
   });
 
-  $('#new-only-checkbox').on('change', function() {
-    applyFilters();
-  });
-
   function applyFilters() {
-    var onlyNewIsActive = $('#new-only-checkbox').is(':checked');
-    var activeFilters = getActiveFilters(onlyNewIsActive);
+    var activeFilters = getActiveFilters();
     filterGalleryItems(activeFilters);
     updateFancyBox();
     updateIsotope();
   }
 
-  function getActiveFilters(onlyNewIsActive) {
+  function getActiveFilters() {
     var activeFilters = {};
     document.querySelectorAll('.filter__button.active').forEach(function(activeButton) {
       var activeFilterType = activeButton.getAttribute('data-filter-type');
@@ -172,10 +167,6 @@ $(document).ready(function() {
       activeFilters[activeFilterType].push(activeFilterValue);
     });
 
-    if (onlyNewIsActive) {
-      activeFilters['new'] = ['true'];
-    }
-
     return activeFilters;
   }
 
@@ -184,8 +175,6 @@ $(document).ready(function() {
 
     filteredImages.forEach(function(imageDiv) {
       var matchesCategory = false, matchesCountry = false, matchesYear = false;
-      var isItemNew = imageDiv.getAttribute('data-is-new') === 'true';
-      var isNewOnly = activeFilters['new'] && activeFilters['new'].includes('true');
 
       for (var filterType in activeFilters) {
         if (activeFilters.hasOwnProperty(filterType)) {
@@ -202,60 +191,24 @@ $(document).ready(function() {
 
       var matchesAny = matchesCategory || matchesCountry || matchesYear;
 
-if (!isNewOnly && Object.keys(activeFilters).length === 0) {
-      $(imageDiv).show();
-    } else if (isNewOnly) {
-      if (isItemNew && (matchesAny || Object.keys(activeFilters).length === 1)) {
+      if (Object.keys(activeFilters).length === 0 || matchesAny) {
         $(imageDiv).show();
       } else {
         $(imageDiv).hide();
       }
-    } else {
-      if (matchesAny) {
-        $(imageDiv).show();
-      } else {
-        $(imageDiv).hide();
-      }
-    }
-  });
-
-    var visibleItems = $('.gallery__item:visible').length;
-  if (visibleItems === 0) {
-    $('#no-new-items').show();
-  } else {
-    $('#no-new-items').hide();
-  }
+    });
   }
 
   document.querySelectorAll('.filter__button').forEach(function(button) {
     button.addEventListener('click', function() {
-      var filterType = this.getAttribute('data-filter-type');
-      var filterValue = this.getAttribute('data-filter-value');
       button.classList.toggle('active');
-      var activeFilters = {};
-      document.querySelectorAll('.filter__button.active').forEach(function(activeButton) {
-        var activeFilterType = activeButton.getAttribute('data-filter-type');
-        var activeFilterValue = activeButton.getAttribute('data-filter-value');
-        if (!activeFilters[activeFilterType]) {
-          activeFilters[activeFilterType] = [];
-        }
-        activeFilters[activeFilterType].push(activeFilterValue);
-      });
+      var activeFilters = getActiveFilters();
 
-      var onlyNewIsActive = $('#new-only-checkbox').is(':checked');
-      var filteredImages = document.querySelectorAll('.gallery__item');
-      var noResults = true;
-
-      filterGalleryItems(activeFilters);
-      applyFilters();
-
-      var hasActiveFilters = Object.keys(activeFilters).length > 0
-      if (!hasActiveFilters) {
+      if (Object.keys(activeFilters).length === 0) {
         resetButton.click();
       } else {
+        applyFilters();
         resetButton.style.display = 'block';
-        updateFancyBox();
-        updateIsotope();
       }
     });
   });
@@ -266,8 +219,6 @@ if (!isNewOnly && Object.keys(activeFilters).length === 0) {
     });
     $('.gallery__item').show();
     resetButton.style.display = 'none';
-    $('#new-only-checkbox').prop('checked', false);
-    $('#no-new-items').hide();
     updateFancyBox();
     updateIsotope();
   });
