@@ -6,47 +6,62 @@ const path = require("path");
 module.exports = function(eleventyConfig) {
 
     eleventyConfig.addCollection("processedGallery", async function() {
-        const processedGallery = [];
+        const filenameFormat = function (id, src, width, format) {
+            const extension = path.extname(src);
+            const name = path.basename(src, extension).replace(/_/g, '-'); // замена нижних подчеркиваний на дефисы
+            return `${name}-${width}w.${format}`;
+        };
 
+        const items = [];
         for (const country in gallery) {
             const data = gallery[country];
-
             for (const image of data.images) {
-                let src = `src/images/${country}/${image.filename}.webp`;
+                items.push({ country, image });
+            }
+        }
 
-                let metadata = await Image(src, {
-                widths: [12, 300, 600, 960, 1200, 2140],
-                formats: ["webp", "jpeg"],
-                outputDir: "./dist/images/",
-                urlPath: "/images/",
-                filenameFormat: function (id, src, width, format, options) {
-                    const extension = path.extname(src);
-                    const name = path.basename(src, extension).replace(/_/g, '-'); // замена нижних подчеркиваний на дефисы
+        const processedGallery = new Array(items.length);
+        const concurrency = 8;
+        let nextIndex = 0;
 
-                    return `${name}-${width}w.${format}`;
-                }
-                });
+        async function worker() {
+            while (nextIndex < items.length) {
+                const idx = nextIndex++;
+                const { country, image } = items[idx];
+                const src = `src/images/${country}/${image.filename}.webp`;
 
-                let lowestSrc = metadata["jpeg"][0];
-                let filteredMetadata = { ...metadata };
+                const [thumbMeta, fullMeta] = await Promise.all([
+                    Image(src, {
+                        widths: [12, 300, 600],
+                        formats: ["webp", "jpeg"],
+                        outputDir: "./dist/images/",
+                        urlPath: "/images/",
+                        filenameFormat
+                    }),
+                    Image(src, {
+                        widths: [2140],
+                        formats: ["webp"],
+                        outputDir: "./dist/images/",
+                        urlPath: "/images/",
+                        filenameFormat
+                    })
+                ]);
 
-                // Удалите из метаданных изображения большие размеры
-                for (let format in filteredMetadata) {
-                    filteredMetadata[format] = filteredMetadata[format].filter(image => image.width <= 600);
-                }
+                const lowestSrc = thumbMeta["jpeg"][0];
+                const fullSrc = fullMeta["webp"][fullMeta["webp"].length - 1];
 
-                                // Создание srcset
-                const srcsetWebp = filteredMetadata["webp"].map(
+                // Создание srcset
+                const srcsetWebp = thumbMeta["webp"].map(
                     item => `${item.url} ${item.width}w`).join(", ");
 
-                const srcsetJpeg = filteredMetadata["jpeg"].map(
+                const srcsetJpeg = thumbMeta["jpeg"].map(
                     item => `${item.url} ${item.width}w`).join(", ");
 
-                processedGallery.push({
+                processedGallery[idx] = {
                     ...image,
                     country: country,
                     html: `
-                    <a href="${metadata.webp[metadata.webp.length - 1].url}" id="${image.filename.replace(/_/g, '-')}" data-fancybox="gallery">
+                    <a href="${fullSrc.url}" id="${image.filename.replace(/_/g, '-')}" data-fancybox="gallery">
                         <picture>
                             <source type="image/webp" data-srcset="${srcsetWebp}" sizes="(min-width: 1024px) 1024px, 100vw">
                             <img 
@@ -58,10 +73,12 @@ module.exports = function(eleventyConfig) {
                                  alt="${image.alt}">
                         </picture>
                     </a>`,
-                    url: metadata.webp[metadata.webp.length - 1].url
-                });
+                    url: fullSrc.url
+                };
             }
         }
+
+        await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
 
         return processedGallery;
     });
