@@ -35,14 +35,14 @@ module.exports = function(eleventyConfig) {
                         widths: [12, 300, 600],
                         formats: ["webp", "jpeg"],
                         outputDir: "./dist/images/",
-                        urlPath: "/images/",
+                        urlPath: "/stamps/images/",
                         filenameFormat
                     }),
                     Image(src, {
                         widths: [2140],
                         formats: ["webp"],
                         outputDir: "./dist/images/",
-                        urlPath: "/images/",
+                        urlPath: "/stamps/images/",
                         filenameFormat
                     })
                 ]);

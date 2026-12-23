@@ -1,5 +1,5 @@
 module.exports = {
-    url: "http://stamps.vla.so",
+    url: "https://vla.so/stamps",
     description: "Открытая коллекция почтовых марок разных стран, культур и годов выпуска. Автор — zhenya.wtf",
     image: "/images/banner.jpg",
     keywords: [
