@@ -8,12 +8,12 @@
 Буду рад, если эти марки вдохновят и вас.
 
 ## 🙌 Хотите пополнить коллекцию?
-[Свяжитесь со мной](https://t.me/vlasmn) или создайте Issue в этом репозитории.
+[Свяжитесь со мной](https://t.me/zheqos) или создайте Issue в этом репозитории.
 
 ## ⚙️ Как работает
 Проект из 3 частей:
 - [Сайт](https://stamps.vla.so)
-- [Репозиторий](https://github.com/vlasmn/stamps)
+- [Репозиторий](https://github.com/zheqos/stamps)
 - [База в Гугл Таблицах](https://docs.google.com/spreadsheets/d/11gihx9wG1Qo8Pu7ZBG0LuQkJXF3m_GUFZ23y2EuK7jw/edit#gid=0)
 
 Марки добавляются в ручном режиме:
